@@ -9,7 +9,7 @@ from a folder that DAIOps installs when the employee is hired.
 
 | Path | Why |
 |---|---|
-| `daiops.yaml` | DAIOps installs `beautiful-mermaid@1.1.3` and `@resvg/resvg-js@2.6.2` into `/opt/pretty-mermaid`, and `fonts-noto-cjk` for Korean labels in PNG |
+| `daiops.yaml` | DAIOps installs `beautiful-mermaid@1.1.3` and `@resvg/resvg-js@2.6.2` into `/opt/pretty-mermaid`, and two pinned Noto Sans KR files (OFL) into `/usr/local/share/fonts/noto-sans-kr` for Korean labels in PNG. `materials` lists every download so on-premises installs with no internet can use a local store (2026-11-03) |
 | `scripts/deps.mjs` | Loads the two packages from `PRETTY_MERMAID_MODULES`, `<skill-root>/node_modules` or `/opt/pretty-mermaid/node_modules`, and stops with a message if none has them |
 | `NOTICE` and this file | |
 

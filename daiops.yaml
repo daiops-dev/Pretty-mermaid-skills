@@ -3,16 +3,25 @@
 # Versions must be pinned (DAIOps rejects @latest and unpinned global installs).
 #
 # The renderer needs two npm packages (about 16 MB). They go into /opt/pretty-mermaid so that
-# rendering works with no internet; scripts/deps.mjs looks there. The CJK font is for Korean
-# labels in PNG output (the workspace image has no CJK font).
+# rendering works with no internet; scripts/deps.mjs looks there. The Korean font is for Korean
+# labels in PNG output (the workspace image has no CJK font). It is two pinned Noto Sans KR files
+# (OFL) in /usr/local/share/fonts, which resvg finds by itself (`loadSystemFonts`); no apt needed.
 schema: 1
 upstream:
   repo: imxv/Pretty-mermaid-skills
   ref: e234ab73c2992f03c36db04fd55ebb90abca9c45
 install:
   - id: fonts
-    run: apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk
-    check: fc-list :lang=ko | grep -q .
+    run: >-
+      mkdir -p /usr/local/share/fonts/noto-sans-kr &&
+      curl -fsSL -o /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Regular.otf
+      https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Regular.otf &&
+      curl -fsSL -o /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Bold.otf
+      https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf &&
+      { command -v fc-cache >/dev/null && fc-cache -f /usr/local/share/fonts/noto-sans-kr || true; }
+    check: >-
+      test -s /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Regular.otf ||
+      { command -v fc-list >/dev/null && fc-list :lang=ko | grep -q .; }
   - id: renderer
     run: >-
       mkdir -p /opt/pretty-mermaid &&
@@ -21,3 +30,14 @@ install:
     check: >-
       node -e 'const p=n=>require("/opt/pretty-mermaid/node_modules/"+n+"/package.json").version;
       process.exit(p("beautiful-mermaid")==="1.1.3"&&p("@resvg/resvg-js")==="2.6.2"?0:1)'
+# Everything the steps download, for on-premises installs with no internet: DAIOps fills its local
+# store from this list and points npm and the matching URLs in `run` at that store. Keep it in sync.
+materials:
+  - kind: file
+    url: https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Regular.otf
+    sha256: "69975a0ac8472717870aefeab0a4d52739308d90856b9955313b2ad5e0148d68"
+  - kind: file
+    url: https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf
+    sha256: "5a6ceb287ed2fc6cfc6213144ebea68cbd94b20fc9eb873d8486493bf02d9bda"
+  - kind: npm
+    packages: [beautiful-mermaid@1.1.3, "@resvg/resvg-js@2.6.2"]
