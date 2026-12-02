@@ -65,21 +65,27 @@ export function prepareSvgForPng(svg) {
   return { svg: prepared, background };
 }
 
-export function renderSvgForPng(svg, width = DEFAULT_PNG_WIDTH) {
+// fontConfig (DAIOps, scripts/font-config.mjs): `font` becomes resvg's default family and `fontDirs` are searched
+// next to the system fonts. Without it resvg behaves as upstream.
+export function renderSvgForPng(svg, width = DEFAULT_PNG_WIDTH, fontConfig = {}) {
   const validWidth = parsePngWidth(width);
   const prepared = prepareSvgForPng(svg);
   const { Resvg } = loadResvg();
   const renderer = new Resvg(prepared.svg, {
     fitTo: { mode: 'width', value: validWidth },
     ...(prepared.background && { background: prepared.background }),
-    font: { loadSystemFonts: true },
+    font: {
+      loadSystemFonts: true,
+      ...(fontConfig.fontDirs && fontConfig.fontDirs.length > 0 && { fontDirs: fontConfig.fontDirs }),
+      ...(fontConfig.font && { defaultFontFamily: fontConfig.font, sansSerifFamily: fontConfig.font }),
+    },
   });
 
   return renderer.render();
 }
 
-export function renderSvgToPng(svg, width = DEFAULT_PNG_WIDTH) {
-  return Buffer.from(renderSvgForPng(svg, width).asPng());
+export function renderSvgToPng(svg, width = DEFAULT_PNG_WIDTH, fontConfig = {}) {
+  return Buffer.from(renderSvgForPng(svg, width, fontConfig).asPng());
 }
 
 function collectCustomProperties(source, variables) {

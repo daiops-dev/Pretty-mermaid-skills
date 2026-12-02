@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
 import { loadBeautifulMermaid } from './deps.mjs';
+import { resolveFont } from './font-config.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -36,7 +37,7 @@ function parseArgs() {
     theme: null,
     bg: null,
     fg: null,
-    font: 'Inter',
+    font: null,
     transparent: false,
     useAscii: false,
     paddingX: 5,
@@ -97,7 +98,7 @@ Options:
       --muted <hex>        Secondary text color
       --surface <hex>      Node fill tint color
       --border <hex>       Node stroke color
-      --font <name>        Font family (default: Inter)
+      --font <name>        Font family (default: "font" in the font config, else Noto Sans KR)
       --transparent        Transparent background (SVG and PNG)
       --width <n>          PNG width in pixels (100-10000, default: 800)
       --use-ascii          Pure ASCII instead of Unicode (ASCII only)
@@ -138,6 +139,7 @@ Options:
 
 async function main() {
   const opts = parseArgs();
+  const fontConfig = resolveFont(opts.font);
   const { renderMermaidSVG, renderMermaidASCII, THEMES } = await loadBeautifulMermaid();
   const input = readFileSync(opts.input, 'utf8');
 
@@ -182,7 +184,7 @@ async function main() {
 
     const svg = renderMermaidSVG(input, {
       ...colors,
-      font: opts.font,
+      font: fontConfig.font,
       transparent: opts.transparent,
       padding: opts.padding,
       nodeSpacing: opts.nodeSpacing,
@@ -195,7 +197,7 @@ async function main() {
       const outputPath = opts.output || (
         /\.mmd$/i.test(opts.input) ? opts.input.replace(/\.mmd$/i, '.png') : `${opts.input}.png`
       );
-      writeFileSync(outputPath, renderSvgToPng(svg, opts.width));
+      writeFileSync(outputPath, renderSvgToPng(svg, opts.width, fontConfig));
       console.log(`PNG diagram saved to ${outputPath}`);
     } else if (opts.output) {
       writeFileSync(opts.output, svg);

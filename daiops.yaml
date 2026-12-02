@@ -4,7 +4,7 @@
 #
 # The renderer needs two npm packages (about 16 MB). They go into /opt/pretty-mermaid so that
 # rendering works with no internet; scripts/deps.mjs looks there. The Korean font is for Korean
-# labels in PNG output (the workspace image has no CJK font). It is two pinned Noto Sans KR files
+# labels in PNG output and the default font of every diagram (scripts/font-config.mjs). It is two pinned Noto Sans KR files
 # (OFL) in /usr/local/share/fonts, which resvg finds by itself (`loadSystemFonts`); no apt needed.
 schema: 1
 upstream:
@@ -19,9 +19,11 @@ install:
       curl -fsSL -o /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Bold.otf
       https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf &&
       { command -v fc-cache >/dev/null && fc-cache -f /usr/local/share/fonts/noto-sans-kr || true; }
+    # Checks the pinned files only. Another Korean font in the image is not enough: the scripts use
+    # Noto Sans KR by default (scripts/font-config.mjs), so the PNG must not depend on the image.
     check: >-
-      test -s /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Regular.otf ||
-      { command -v fc-list >/dev/null && fc-list :lang=ko | grep -q .; }
+      test -s /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Regular.otf &&
+      test -s /usr/local/share/fonts/noto-sans-kr/NotoSansKR-Bold.otf
   - id: renderer
     run: >-
       mkdir -p /opt/pretty-mermaid &&

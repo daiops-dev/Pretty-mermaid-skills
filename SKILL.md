@@ -128,7 +128,7 @@ Read `references/THEMES.md` or open `docs/THEME_GALLERY.md` when visual theme ch
 | `--bg`, `--fg` | Set required base colors |
 | `--line`, `--accent`, `--muted` | Refine connectors, highlights, and secondary text |
 | `--surface`, `--border` | Refine node fill and stroke |
-| `--font <name>` | Set the SVG font family |
+| `--font <name>` | Use this font family for one diagram (overrides the font setting below) |
 
 ### SVG
 
@@ -188,10 +188,29 @@ After rendering:
 
 Run both `npm test` and `npm run validate` when changing this skill, its scripts, templates, or references.
 
+## Font
+
+Diagrams use Noto Sans KR unless the user chose another font. Order: `--font` for one diagram, then the font
+setting file, then Noto Sans KR. The setting file is JSON; the first one found is used:
+
+1. the path in `PRETTY_MERMAID_CONFIG`
+2. `.pretty-mermaid.json` in the current directory
+3. `~/.config/pretty-mermaid/config.json`
+
+```json
+{ "font": "Nanum Gothic", "fontDirs": ["/workspace/fonts"] }
+```
+
+When the user asks for a different font from now on, write or update `.pretty-mermaid.json` in the working
+directory instead of adding `--font` to every command, and tell the user which file holds the setting. If the font
+is not installed, put its files in a folder listed in `fontDirs` (only fonts the user may use, with the license
+file). Do not install fonts from the internet without the user's approval.
+
 ## Troubleshooting
 
 - Missing dependency: the scripts load `beautiful-mermaid` and `@resvg/resvg-js` from `PRETTY_MERMAID_MODULES`, `<skill-root>/node_modules`, or `/opt/pretty-mermaid/node_modules`, in that order. They do not install anything, because the workspace may be offline. Report the error instead of installing packages.
-- Korean, Chinese or Japanese labels: PNG output uses the installed Noto Sans CJK font. Keep labels short so boxes stay readable.
+- Korean, Chinese or Japanese labels: the default font is Noto Sans KR, installed when the employee is hired. Keep labels short so boxes stay readable.
+- Wrong font in PNG: the family name must match an installed font exactly (`fc-list : family` lists them). An unknown name falls back to another font without an error.
 - Unknown theme: run `node scripts/themes.mjs` and use an exact listed name.
 - Parse error: consult `references/DIAGRAM_TYPES.md`, reduce to the failing statement, then restore the diagram incrementally.
 - Crowded SVG: increase `--node-spacing`, `--layer-spacing`, or `--component-spacing`.
