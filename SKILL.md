@@ -4,10 +4,13 @@ description: |
   Generate and render Mermaid diagrams for architecture docs, READMEs, PRs,
   terminals, chats, and CI as themed SVG, PNG, or ASCII/Unicode art. Use this skill whenever
   the user provides Mermaid code or .mmd files; asks for a flowchart,
-  sequence/state/class diagram, ERD, XY chart, or architecture/workflow/data-model
-  visualization; or wants to beautify, theme, batch-convert, or make a diagram
-  terminal-friendly. Runs locally without a browser or DOM, with 15 built-in
-  themes and custom colors.
+  sequence/state/class diagram, ERD, a bar or line chart (XY chart), or
+  architecture/workflow/data-model visualization; asks to set the font or theme
+  for their diagrams and charts; or wants to beautify, theme, batch-convert, or
+  make a diagram terminal-friendly. This includes requests in any language, such
+  as Korean 막대 그래프, 꺾은선 그래프, 차트, 도표, 순서도. For simple bar and line
+  charts, use this skill instead of plotting libraries such as matplotlib. Runs
+  locally without a browser or DOM, with 15 built-in themes and custom colors.
 ---
 
 # Pretty Mermaid
