@@ -107,19 +107,32 @@ export function installedFamilies(dirs) {
   return families;
 }
 
+const loose = name => name.toLowerCase().replace(/[\s_-]+/g, '');
+
 /**
- * A warning when `fontConfig.font` is not in any font file resvg will see, else null.
- * `dirs` defaults to the system folders plus `fontConfig.fontDirs`.
+ * Check the chosen font against the font files resvg will see (system folders plus `fontDirs`).
+ * Returns the family name to draw with, a line that says which font and setting were used, and a note
+ * or a warning for stderr:
+ * - installed under the same name: used as is
+ * - installed under a name that differs only in spaces, hyphens or case ("Nanum Gothic" and the installed
+ *   "NanumGothic"): that installed name is used, with a note. resvg needs the exact name
+ * - not installed: a warning, because resvg draws with another font without an error
  */
-export function missingFontWarning(fontConfig, dirs = [...systemFontDirs(), ...(fontConfig.fontDirs || [])]) {
-  const families = installedFamilies(dirs);
-  const has = name => [...families].some(f => f.toLowerCase() === name.toLowerCase());
-  if (!fontConfig.font || has(fontConfig.font)) return null;
-  const used = has(DEFAULT_FONT) ? `another font, probably ${DEFAULT_FONT}` : 'another font';
-  const where = fontConfig.source ? ` (set in ${fontConfig.source})` : '';
-  return (
-    `Warning: font "${fontConfig.font}"${where} is not installed, so the PNG was drawn with ${used}. ` +
-    'Tell the user the requested font was not used. To use it, put its font files in a folder listed in ' +
-    '"fontDirs", or choose an installed family.'
-  );
+export function checkFont(fontConfig, dirs = [...systemFontDirs(), ...(fontConfig.fontDirs || [])]) {
+  const families = [...installedFamilies(dirs)];
+  const requested = fontConfig.font;
+  const exact = families.find(f => f.toLowerCase() === requested.toLowerCase());
+  const near = exact ? null : families.find(f => loose(f) === loose(requested));
+  const font = exact || near || requested;
+  const from = fontConfig.fromCli ? '--font' : fontConfig.source ? `setting ${fontConfig.source}` : 'default, no setting file found';
+  const result = { font, line: `Font: ${font} (${from})`, note: null, warning: null };
+  if (near) result.note = `Note: font "${requested}" is installed as "${near}"; used "${near}". Write "${near}" in the setting to skip this note.`;
+  if (!exact && !near) {
+    const used = families.some(f => f.toLowerCase() === DEFAULT_FONT.toLowerCase()) ? `another font, probably ${DEFAULT_FONT}` : 'another font';
+    result.warning =
+      `Warning: font "${requested}" (${from}) is not installed, so the PNG was drawn with ${used}. ` +
+      'Tell the user the requested font was not used. To use it, put its font files in a folder listed in ' +
+      '"fontDirs", or choose an installed family.';
+  }
+  return result;
 }

@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
 import { loadBeautifulMermaid } from './deps.mjs';
 import { resolveFont } from './font-config.mjs';
-import { missingFontWarning } from './font-check.mjs';
+import { dirname } from 'path';
+import { checkFont } from './font-check.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -140,7 +141,10 @@ Options:
 
 async function main() {
   const opts = parseArgs();
-  const fontConfig = resolveFont(opts.font);
+  const fontConfig = resolveFont(opts.font, process.env, process.cwd(), dirname(opts.input));
+  // PNG: resvg needs an installed family name, so check it before the SVG is drawn with it
+  const fontCheck = opts.format === 'png' ? checkFont(fontConfig) : null;
+  if (fontCheck) fontConfig.font = fontCheck.font;
   const { renderMermaidSVG, renderMermaidASCII, THEMES } = await loadBeautifulMermaid();
   const input = readFileSync(opts.input, 'utf8');
 
@@ -200,8 +204,9 @@ async function main() {
       );
       writeFileSync(outputPath, renderSvgToPng(svg, opts.width, fontConfig));
       console.log(`PNG diagram saved to ${outputPath}`);
-      const warning = missingFontWarning(fontConfig);
-      if (warning) console.error(warning);
+      console.log(fontCheck.line);
+      if (fontCheck.note) console.error(fontCheck.note);
+      if (fontCheck.warning) console.error(fontCheck.warning);
     } else if (opts.output) {
       writeFileSync(opts.output, svg);
       console.log(`SVG diagram saved to ${opts.output}`);

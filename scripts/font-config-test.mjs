@@ -50,4 +50,18 @@ assert.throws(() => loadFontConfig(env, cwd), /list of folder paths/);
 writeFileSync(cwdFile, JSON.stringify(['Noto Sans KR']));
 assert.throws(() => loadFontConfig(env, cwd), /JSON object/);
 
+// The setting is found from the input file's folder upward, even when run from another folder
+// (2026-12-06: scripts run from the skill folder missed /workspace/.pretty-mermaid.json)
+const project = join(root, 'project');
+const outputs = join(project, '.outputs');
+const skillDir = join(root, 'skill');
+mkdirSync(outputs, { recursive: true });
+mkdirSync(skillDir, { recursive: true });
+const projectFile = join(project, '.pretty-mermaid.json');
+writeFileSync(projectFile, JSON.stringify({ font: 'Project Font', fontDirs: ['fonts'] }));
+assert.deepEqual(loadFontConfig(env, skillDir, outputs), { font: 'Project Font', fontDirs: [join(project, 'fonts')], source: projectFile });
+assert.equal(resolveFont(null, env, skillDir, outputs).font, 'Project Font');
+// Without an input folder, the current folder's parents are searched too
+assert.equal(loadFontConfig(env, outputs).source, projectFile);
+
 console.log('Font config tests passed.');

@@ -8,28 +8,41 @@
 //   { "font": "Nanum Gothic", "fontDirs": ["/workspace/fonts"] }
 //
 // `font` is the family name used in SVG and PNG. `fontDirs` are extra folders with font files for PNG
-// (the system font folders are always searched). The first file found is used:
+// (the system font folders are always searched; relative folders are read from the file's folder).
+// The first file found is used:
 //   1. the path in PRETTY_MERMAID_CONFIG
-//   2. .pretty-mermaid.json in the current directory
+//   2. .pretty-mermaid.json in the input file's folder or a parent folder, then in the current folder or
+//      a parent folder (like Prettier and ESLint). The scripts are often run from the skill folder with
+//      an input elsewhere, so the current folder alone missed the user's file (2026-12-06 DAIOps test)
 //   3. $XDG_CONFIG_HOME/pretty-mermaid/config.json (default ~/.config/pretty-mermaid/config.json)
 
 import { existsSync, readFileSync } from 'fs';
 import { homedir } from 'os';
-import { join, resolve } from 'path';
+import { dirname, join, resolve } from 'path';
 
 export const DEFAULT_FONT = 'Noto Sans KR';
 
-export function fontConfigPaths(env = process.env, cwd = process.cwd()) {
-  const configHome = env.XDG_CONFIG_HOME || join(env.HOME || homedir(), '.config');
-  return [
-    ...(env.PRETTY_MERMAID_CONFIG ? [resolve(cwd, env.PRETTY_MERMAID_CONFIG)] : []),
-    join(cwd, '.pretty-mermaid.json'),
-    join(configHome, 'pretty-mermaid', 'config.json'),
-  ];
+function upward(dir) {
+  const dirs = [];
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    dirs.push(d);
+    if (dirname(d) === d) return dirs;
+  }
 }
 
-export function loadFontConfig(env = process.env, cwd = process.cwd()) {
-  for (const path of fontConfigPaths(env, cwd)) {
+/** Candidate setting files in order. `inputDir` is the folder of the diagram being rendered, if any. */
+export function fontConfigPaths(env = process.env, cwd = process.cwd(), inputDir = null) {
+  const configHome = env.XDG_CONFIG_HOME || join(env.HOME || homedir(), '.config');
+  const local = [...(inputDir ? upward(resolve(cwd, inputDir)) : []), ...upward(cwd)].map(d => join(d, '.pretty-mermaid.json'));
+  return [...new Set([
+    ...(env.PRETTY_MERMAID_CONFIG ? [resolve(cwd, env.PRETTY_MERMAID_CONFIG)] : []),
+    ...local,
+    join(configHome, 'pretty-mermaid', 'config.json'),
+  ])];
+}
+
+export function loadFontConfig(env = process.env, cwd = process.cwd(), inputDir = null) {
+  for (const path of fontConfigPaths(env, cwd, inputDir)) {
     if (!existsSync(path)) continue;
     let data;
     try {
@@ -48,7 +61,7 @@ export function loadFontConfig(env = process.env, cwd = process.cwd()) {
     }
     return {
       font: data.font ? data.font.trim() : DEFAULT_FONT,
-      fontDirs: (data.fontDirs || []).map(d => resolve(cwd, d)),
+      fontDirs: (data.fontDirs || []).map(d => resolve(dirname(path), d)),
       source: path,
     };
   }
@@ -56,7 +69,7 @@ export function loadFontConfig(env = process.env, cwd = process.cwd()) {
 }
 
 /** The font for this run: --font first, then the config file, then the default. */
-export function resolveFont(cliFont, env = process.env, cwd = process.cwd()) {
-  const config = loadFontConfig(env, cwd);
-  return { ...config, font: cliFont || config.font };
+export function resolveFont(cliFont, env = process.env, cwd = process.cwd(), inputDir = null) {
+  const config = loadFontConfig(env, cwd, inputDir);
+  return { ...config, font: cliFont || config.font, fromCli: Boolean(cliFont) };
 }
