@@ -44,6 +44,9 @@ Do not overwrite an existing source or output file unless the user asked for rep
 | Database entities and cardinality | ER | `erDiagram` |
 | Bars, lines, trends, comparisons | XY chart | `xychart-beta` |
 
+In an XY chart, a bar chart (막대 그래프) uses `bar [...]` and a line chart (꺾은선 그래프) uses `line [...]`. Use the
+one the user asked for; add the other series only when the user asked for both.
+
 Read `references/DIAGRAM_TYPES.md` when authoring non-trivial Mermaid syntax.
 
 ## Choose an output
@@ -185,8 +188,11 @@ After rendering:
 
 1. Confirm the command exits successfully and the output file is non-empty.
 2. Confirm SVG output begins with `<svg`; confirm PNG output opens as a valid image; confirm text output contains visible diagram content.
+   Check the file itself with a separate command, for example `file diagram.png`, `head -c 200 diagram.svg` or
+   `wc -c diagram.txt`; the render command's own message is not that check. Do this for every render, also when
+   the request was mainly about a setting such as the font.
 3. Inspect visual output when layout matters, especially long labels, CJK text, disconnected components, and XY charts.
-4. Confirm arrows, cardinalities, states, and labels match the source request.
+4. Confirm arrows, cardinalities, states, labels and chart type (bar or line) match the source request.
 5. Report any renderer limitation instead of silently dropping unsupported syntax.
 6. For PNG, read the `Font:` line. If it is not the font the user asked for, or a font warning was printed, tell the user the requested font was not used and which file holds the setting. Do not say the diagram uses that font.
 
