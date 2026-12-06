@@ -6,6 +6,7 @@ import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
 import { loadBeautifulMermaid } from './deps.mjs';
 import { resolveFont } from './font-config.mjs';
 import { checkFont } from './font-check.mjs';
+import { checkOutput } from './output-check.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -176,6 +177,7 @@ async function renderFile(file, inputDir, outputDir, opts, lib) {
       theme: toAsciiTheme(asciiColors),
     });
     writeFileSync(outputPath, ascii);
+    return checkOutput(outputPath, 'ascii');
   } else {
     const colors = theme || {
       ...(opts.bg && { bg: opts.bg }),
@@ -198,6 +200,7 @@ async function renderFile(file, inputDir, outputDir, opts, lib) {
       interactive: opts.interactive,
     });
     writeFileSync(outputPath, opts.format === 'png' ? renderSvgToPng(svg, opts.width, opts.fontConfig) : svg);
+    return checkOutput(outputPath, opts.format);
   }
 }
 
@@ -240,7 +243,7 @@ async function main() {
     results.forEach((result, idx) => {
       const file = batch[idx];
       if (result.status === 'fulfilled') {
-        console.log(`\u2713 ${file}`);
+        console.log(`\u2713 ${file}; ${result.value}`);
         success++;
       } else {
         console.error(`\u2717 ${file}: ${result.reason?.message || result.reason}`);

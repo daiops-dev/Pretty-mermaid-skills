@@ -6,6 +6,7 @@ import { loadBeautifulMermaid } from './deps.mjs';
 import { resolveFont } from './font-config.mjs';
 import { dirname } from 'path';
 import { checkFont } from './font-check.mjs';
+import { checkOutput } from './output-check.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -173,6 +174,7 @@ async function main() {
     if (opts.output) {
       writeFileSync(opts.output, ascii);
       console.log(`ASCII diagram saved to ${opts.output}`);
+      console.log(checkOutput(opts.output, 'ascii'));
     } else {
       console.log(ascii);
     }
@@ -204,12 +206,14 @@ async function main() {
       );
       writeFileSync(outputPath, renderSvgToPng(svg, opts.width, fontConfig));
       console.log(`PNG diagram saved to ${outputPath}`);
+      console.log(checkOutput(outputPath, 'png'));
       console.log(fontCheck.line);
       if (fontCheck.note) console.error(fontCheck.note);
       if (fontCheck.warning) console.error(fontCheck.warning);
     } else if (opts.output) {
       writeFileSync(opts.output, svg);
       console.log(`SVG diagram saved to ${opts.output}`);
+      console.log(checkOutput(opts.output, 'svg'));
     } else {
       console.log(svg);
     }

@@ -186,15 +186,14 @@ Run `node scripts/render.mjs --help` or `node scripts/batch.mjs --help` for the 
 
 After rendering:
 
-1. Confirm the command exits successfully and the output file is non-empty.
-2. Confirm SVG output begins with `<svg`; confirm PNG output opens as a valid image; confirm text output contains visible diagram content.
-   Check the file itself with a separate command, for example `file diagram.png`, `head -c 200 diagram.svg` or
-   `wc -c diagram.txt`; the render command's own message is not that check. Do this for every render, also when
-   the request was mainly about a setting such as the font.
-3. Inspect visual output when layout matters, especially long labels, CJK text, disconnected components, and XY charts.
-4. Confirm arrows, cardinalities, states, labels and chart type (bar or line) match the source request.
-5. Report any renderer limitation instead of silently dropping unsupported syntax.
-6. For PNG, read the `Font:` line. If it is not the font the user asked for, or a font warning was printed, tell the user the requested font was not used and which file holds the setting. Do not say the diagram uses that font.
+1. Confirm the command exits successfully and printed a `Checked:` line for each output file. `render.mjs` and
+   `batch.mjs` check every file they write (non-empty; a PNG with a valid header and its size; SVG beginning with
+   `<svg`; text with visible content) and exit with `Output check failed` when it is broken. Fix the cause and
+   render again; do not hand over a file without its `Checked:` line.
+2. Inspect visual output when layout matters, especially long labels, CJK text, disconnected components, and XY charts.
+3. Confirm arrows, cardinalities, states, labels and chart type (bar or line) match the source request.
+4. Report any renderer limitation instead of silently dropping unsupported syntax.
+5. For PNG, read the `Font:` line. If it is not the font the user asked for, or a font warning was printed, tell the user the requested font was not used and which file holds the setting. Do not say the diagram uses that font.
 
 Run both `npm test` and `npm run validate` when changing this skill, its scripts, templates, or references.
 
