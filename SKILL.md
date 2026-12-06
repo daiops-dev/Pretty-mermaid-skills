@@ -188,6 +188,7 @@ After rendering:
 3. Inspect visual output when layout matters, especially long labels, CJK text, disconnected components, and XY charts.
 4. Confirm arrows, cardinalities, states, and labels match the source request.
 5. Report any renderer limitation instead of silently dropping unsupported syntax.
+6. If the command printed a font warning, tell the user the requested font was not used and which file holds the setting. Do not say the diagram uses that font.
 
 Run both `npm test` and `npm run validate` when changing this skill, its scripts, templates, or references.
 
@@ -213,7 +214,7 @@ file). Do not install fonts from the internet without the user's approval.
 
 - Missing dependency: the scripts load `beautiful-mermaid` and `@resvg/resvg-js` from `PRETTY_MERMAID_MODULES`, `<skill-root>/node_modules`, or `/opt/pretty-mermaid/node_modules`, in that order. They do not install anything, because the workspace may be offline. Report the error instead of installing packages.
 - Korean, Chinese or Japanese labels: the default font is Noto Sans KR, installed when the employee is hired. Keep labels short so boxes stay readable.
-- Wrong font in PNG: the family name must match an installed font exactly (`fc-list : family` lists them). An unknown name falls back to another font without an error.
+- Wrong font in PNG: the family name must match an installed font (`fc-list : family` lists them). An unknown name falls back to another font; `render.mjs` and `batch.mjs` then print `Warning: font ... is not installed`.
 - Unknown theme: run `node scripts/themes.mjs` and use an exact listed name.
 - Parse error: consult `references/DIAGRAM_TYPES.md`, reduce to the failing statement, then restore the diagram incrementally.
 - Crowded SVG: increase `--node-spacing`, `--layer-spacing`, or `--component-spacing`.

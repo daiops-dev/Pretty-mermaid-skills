@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
 import { loadBeautifulMermaid } from './deps.mjs';
 import { resolveFont } from './font-config.mjs';
+import { missingFontWarning } from './font-check.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -203,6 +204,8 @@ async function renderFile(file, inputDir, outputDir, opts, lib) {
 async function main() {
   const opts = parseArgs();
   opts.fontConfig = resolveFont(opts.font);
+  const fontWarning = opts.format === 'png' ? missingFontWarning(opts.fontConfig) : null;
+  if (fontWarning) console.error(fontWarning);
   const lib = await loadBeautifulMermaid();
 
   if (opts.theme && !Object.prototype.hasOwnProperty.call(lib.THEMES, opts.theme)) {

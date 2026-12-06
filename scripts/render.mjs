@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
 import { loadBeautifulMermaid } from './deps.mjs';
 import { resolveFont } from './font-config.mjs';
+import { missingFontWarning } from './font-check.mjs';
 
 
 function toAsciiTheme(colors) {
@@ -199,6 +200,8 @@ async function main() {
       );
       writeFileSync(outputPath, renderSvgToPng(svg, opts.width, fontConfig));
       console.log(`PNG diagram saved to ${outputPath}`);
+      const warning = missingFontWarning(fontConfig);
+      if (warning) console.error(warning);
     } else if (opts.output) {
       writeFileSync(opts.output, svg);
       console.log(`SVG diagram saved to ${opts.output}`);

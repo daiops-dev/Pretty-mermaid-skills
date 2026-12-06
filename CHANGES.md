@@ -11,6 +11,7 @@ from a folder that DAIOps installs when the employee is hired.
 |---|---|
 | `daiops.yaml` | DAIOps installs `beautiful-mermaid@1.1.3` and `@resvg/resvg-js@2.6.2` into `/opt/pretty-mermaid`, and two pinned Noto Sans KR files (OFL) into `/usr/local/share/fonts/noto-sans-kr` for Korean labels in PNG. `materials` lists every download so on-premises installs with no internet can use a local store (2026-11-03) |
 | `scripts/font-config.mjs` | Default font Noto Sans KR and the user's font setting file (`PRETTY_MERMAID_CONFIG`, `.pretty-mermaid.json`, `~/.config/pretty-mermaid/config.json`), in the manner of mermaid-cli `--configFile`. The upstream default Inter is not in the workspace, so PNG text fell back to an unknown system font (2026-12-02) |
+| `scripts/font-check.mjs`, `scripts/font-check-test.mjs` | PNG renders print a warning when the chosen font is not in any font file resvg searches (system folders and `fontDirs`). resvg falls back to another font without an error, and employees told users a missing font was in use (2026-12-04 DAIOps test). Reads family names from the font files, so no fontconfig tools are needed (2026-12-04) |
 | `scripts/font-config-test.mjs` | Tests for the font setting order and errors, run by `npm test` (2026-12-02) |
 | `scripts/deps.mjs` | Loads the two packages from `PRETTY_MERMAID_MODULES`, `<skill-root>/node_modules` or `/opt/pretty-mermaid/node_modules`, and stops with a message if none has them |
 | `NOTICE` and this file | |
@@ -21,10 +22,10 @@ from a folder that DAIOps installs when the employee is hired.
 |---|---|
 | `scripts/render.mjs`, `scripts/batch.mjs`, `scripts/themes.mjs` | Use `deps.mjs` instead of the first-run `npm install` |
 | `scripts/png.mjs` | Loads `@resvg/resvg-js` through `deps.mjs`. Takes the font setting: the font becomes resvg's default family, `fontDirs` are searched next to the system fonts (2026-12-02) |
-| `scripts/render.mjs`, `scripts/batch.mjs` (font) | `--font` defaults to the font setting instead of Inter (2026-12-02) |
+| `scripts/render.mjs`, `scripts/batch.mjs` (font) | `--font` defaults to the font setting instead of Inter (2026-12-02). PNG output prints the missing-font warning (2026-12-04) |
 | `SKILL.md` | Troubleshooting: no automatic install; where the packages are looked for; CJK labels. Font section: default and how to change it (2026-12-02) |
 | `.github/workflows/ci.yml` | Also runs on the `daiops` branch |
-| `package.json` | `npm test` also runs `font-config-test.mjs` (2026-12-02) |
+| `package.json` | `npm test` also runs `font-config-test.mjs` (2026-12-02) and `font-check-test.mjs` (2026-12-04) |
 | `README.md` | A short header pointing to the original repository, the license, and this file |
 
 The development scripts (`smoke-test.mjs`, `validate-docs.mjs`, `generate-theme-gallery.mjs`) are unchanged and still
